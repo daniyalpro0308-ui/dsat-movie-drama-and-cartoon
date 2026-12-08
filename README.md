@@ -2,7 +2,7 @@
 
 # 🎬 DSAT Movie Drama and Cartoon
 
-### Free Pakistani dramas, movies, anime and cartoons, Netflix-style
+### Free movies, dramas, anime and cartoons in English and Urdu, Netflix-style
 
 ## 👉 [**Watch Now: Open the Website**](https://daniyalpro0308-ui.github.io/dsat-movie-drama-and-cartoon/) 👈
 
@@ -12,12 +12,14 @@ https://daniyalpro0308-ui.github.io/dsat-movie-drama-and-cartoon/
 
 ---
 
-| 📺 Dramas | 🎬 Movies | ⚔️ Anime | 🧸 Cartoons |
-|:---:|:---:|:---:|:---:|
-| **33 dramas**<br>1,316 full episodes | **92 telefilms**<br>full length | **17 anime**<br>640 episodes | **15 animated films** |
-| HAR PAL GEO • HUM TV • ARY Digital | HAR PAL GEO • HUM TV • ARY Digital | Muse Asia | Blender Studio |
+| 🎬 Movies | 🎭 Drama 1 | 📺 Drama 2 | ⚔️ Anime | 🧸 Cartoons |
+|:---:|:---:|:---:|:---:|:---:|
+| **53 full movies**<br>😂 Funny • 👻 Horror • 💥 Action | **42 single dramas**<br>😂 Funny • 👻 Horror • 💥 Action | **39 dramas with episodes**<br>Urdu + English | **21 anime**<br>Eng Sub + English Dub | **15 animated films** |
+| English classics + Urdu/Hindi hits | HUM • ARY • Geo • Express • Siyaah | HUM • ARY • Geo • Unsolved Mysteries • Dhar Mann | Muse Asia • TMS | Blender Studio |
 
 ### ✨ Features
+- 🌐 **English / Urdu** switch: watch only the language you want
+- 😂👻💥 Movies and Drama 1 open with three choices: **Funny, Horror, Action**
 - 👤 "Who's watching?" profiles, each with **My List** and **Continue Watching**
 - 🔥 Top 10, a rotating featured banner, and category rows
 - 📺 **Drama 2**: every episode of a drama on one page

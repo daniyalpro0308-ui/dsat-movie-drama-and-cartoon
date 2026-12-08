@@ -40,9 +40,13 @@ const IMG = "https://image.tmdb.org/t/p/";
 const keyOf = (it) => it.type + ":" + it.title + ":" + it.year;
 const byId = (id) => ALL.find((x) => x.id === id);
 const isSeries = (it) => it.type === "drama" || it.type === "anime";
-const typeName = (it) => ({ movie: "MOVIE", drama: "DRAMA", anime: "ANIME", cartoon: "CARTOON" })[it.type];
+const typeName = (it) => ({ movie: "MOVIE", tele: "DRAMA 1", drama: "DRAMA 2", anime: "ANIME", cartoon: "CARTOON" })[it.type];
 const ytAt = (it, s, e) => it.yt && it.yt[(s || 1) - 1] && it.yt[(s || 1) - 1][(e || 1) - 1];
-const sourceName = (it) => (it.type === "anime" ? "Muse Asia" : it.type === "cartoon" ? "Blender Studio" : it.cat.replace(/ Telefilms$/, ""));
+const sourceName = (it) => it.src || it.cat;
+// ---------- Language (All / English / Urdu) ----------
+let langSel = LS.get("dsat_lang", "all");
+const L = (list) => (langSel === "all" ? list : list.filter((x) => x.lng === langSel));
+let genreSel = null; // Movies / Drama 1 picker: funny | horror | action
 
 // ---------- Artwork ----------
 function hue(str) { let h = 0; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
@@ -129,18 +133,20 @@ const grid = (items, o = {}) => `<div class="grid">${items.map((it) => card(it, 
 const cats = (list) => [...new Set(list.map((x) => x.cat))];
 const topRated = (list, n) => [...list].sort((a, b) => (b.views || 0) - (a.views || 0) || (+b.year || 0) - (+a.year || 0)).slice(0, n);
 function trending() {
-  const dr = DRAMAS.filter((d) => d.year >= 2026), mv = topRated(MOVIES, 10), an = ANIME, ct = CARTOONS;
-  const out = [], src = [dr, mv, an, dr, mv, an, dr, ct, mv, dr];
+  const dr = L(DRAMAS).filter((d) => d.year >= 2025 || d.lng === "en"), mv = L(MOVIES).filter((m) => m.g === "horror"), an = L(ANIME), ct = L(CARTOONS);
+  const tl = L(DRAMA1), ma = L(MOVIES).filter((m) => m.g !== "horror");
+  const out = [], src = [mv, dr, ma, tl, an, mv, dr, ma, tl, ct, an, dr];
   const idx = new Map();
   for (const l of src) { const i = idx.get(l) || 0; if (l[i]) out.push(l[i]); idx.set(l, i + 1); }
-  return out;
+  return out.slice(0, 10);
 }
 const newest = (list, n) => [...list].sort((a, b) => (+b.year || 0) - (+a.year || 0)).slice(0, n);
 
 function sectionRows(list, label, o = {}) {
+  if (!list.length) return "";
   let html = `<h2 class="section-title">${label}</h2>`;
   const t = list[0].type;
-  if (t === "movie") html += row("🔥 Sab Se Zyada Dekhi Gayi", topRated(list, 15), o);
+  if (t === "movie" || t === "tele") { Object.keys(GENRES).forEach((g) => (html += row(GENRES[g].ico + " " + GENRES[g].name, list.filter((x) => x.g === g), o))); return html; }
   if (t === "drama") html += row("🆕 Sab Se Naye Dramas", list.filter((x) => x.year >= 2026).slice(0, 15), o);
   if (t === "anime" && !o.short) html += row("🆕 New Releases", newest(list, 12), o);
   cats(list).forEach((c) => (html += row(c, list.filter((x) => x.cat === c), o)));
@@ -155,9 +161,9 @@ function cwRow() {
 function setHero(pool) {
   clearInterval(heroTimer);
   const hero = $("#hero");
-  if (!pool) { hero.style.display = "none"; return; }
+  if (!pool || !pool.length) { hero.style.display = "none"; return; }
   hero.style.display = "";
-  const picks = pool === ALL ? trending() : pool[0].type === "drama" ? pool.filter((d) => d.year >= 2026).slice(0, 10) : topRated(pool, 10);
+  const picks = pool === ALL ? trending() : pool[0].type === "drama" ? (pool.filter((d) => d.year >= 2026).slice(0, 10).length ? pool.filter((d) => d.year >= 2026).slice(0, 10) : pool.slice(0, 10)) : topRated(pool, 10);
   let i = Math.floor(Math.random() * picks.length);
   const show = () => {
     const it = picks[i++ % picks.length];
@@ -243,22 +249,37 @@ function render(keepScroll) {
   } else if (tab === "home") {
     setHero(ALL);
     main.innerHTML = cwRow() + row("🔥 Top 10 Today", trending(), { ranked: true })
-      + sectionRows(DRAMAS, "Drama 1", { short: true })
-      + sectionRows(MOVIES, "Movies", { short: true })
-      + sectionRows(ANIME, "Anime", { short: true })
-      + sectionRows(CARTOONS, "Cartoons", { short: true });
-  } else if (tab === "movie") {
-    setHero(MOVIES);
-    main.innerHTML = sectionRows(MOVIES, "Movies") + `<h2 class="section-title">All Movies (${MOVIES.length})</h2>` + grid(MOVIES);
+      + sectionRows(L(MOVIES), "Movies", { short: true })
+      + sectionRows(L(DRAMA1), "Drama 1 — Single Dramas", { short: true })
+      + row("📺 Drama 2 — Episodes Wale Dramas", L(DRAMAS), { act: "series" })
+      + sectionRows(L(ANIME), "Anime", { short: true })
+      + sectionRows(L(CARTOONS), "Cartoons", { short: true })
+      + emptyLang(L(ALL));
+  } else if (tab === "movie" || tab === "drama1") {
+    const isM = tab === "movie", list = L(isM ? MOVIES : DRAMA1), word = isM ? "Movies" : "Dramas";
+    if (!genreSel) {
+      setHero(null);
+      main.innerHTML = `<div class="page-top"><h2 class="section-title">${isM ? "Movies" : "Drama 1 — Single Dramas (bina episodes)"}</h2>
+        <p class="note">Kya dekhna hai? Neeche se chuno 👇 ${langNote()}</p>
+        <div class="genre-pick">${Object.keys(GENRES).map((g) => {
+          const n = list.filter((x) => x.g === g).length, pic = list.find((x) => x.g === g);
+          return `<button class="gp gp-${g}" data-genre="${g}" ${pic ? `style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.85)),url('https://i.ytimg.com/vi/${ytAt(pic, 1, 1)[0]}/hqdefault.jpg')"` : ""}>
+            <span class="gp-ico">${GENRES[g].ico}</span><b>${GENRES[g].name} ${word}</b><small>${n} titles</small></button>`;
+        }).join("")}</div></div>`;
+    } else {
+      const items = list.filter((x) => x.g === genreSel);
+      setHero(items);
+      main.innerHTML = `<div class="page-top"><div class="gp-bar"><button class="btn" data-genre="">← Options</button>
+        ${Object.keys(GENRES).map((g) => `<button class="chip ${g === genreSel ? "on" : ""}" data-genre="${g}">${GENRES[g].ico} ${GENRES[g].name}</button>`).join("")}</div>
+        <h2 class="section-title">${GENRES[genreSel].ico} ${GENRES[genreSel].name} ${word} (${items.length})</h2>
+        ${["en", "ur"].map((l) => { const x = items.filter((i) => i.lng === l); return x.length ? `<h3 class="cat-title">${LANG_NAME[l]}</h3>${grid(x)}` : ""; }).join("") || emptyLang([])}</div>`;
+    }
   } else if (tab === "cartoon") {
-    setHero(CARTOONS);
-    main.innerHTML = `<h2 class="section-title">Cartoons (${CARTOONS.length})</h2><p class="note">Blender Studio ki award-winning animated filmein — bilkul free aur legal.</p>` + grid(CARTOONS);
+    setHero(L(CARTOONS));
+    main.innerHTML = `<h2 class="section-title">Cartoons (${L(CARTOONS).length})</h2><p class="note">Blender Studio ki award-winning animated filmein — bilkul free aur legal.</p>` + grid(L(CARTOONS)) + emptyLang(L(CARTOONS));
   } else if (tab === "anime") {
-    setHero(ANIME);
-    main.innerHTML = sectionRows(ANIME, "Anime") + `<h2 class="section-title">All Anime (${ANIME.length})</h2>` + grid(ANIME);
-  } else if (tab === "drama1") {
-    setHero(DRAMAS);
-    main.innerHTML = sectionRows(DRAMAS, "Drama 1") + `<h2 class="section-title">All Dramas (${DRAMAS.length})</h2>` + grid(DRAMAS);
+    setHero(L(ANIME));
+    main.innerHTML = sectionRows(L(ANIME), "Anime") + (L(ANIME).length ? `<h2 class="section-title">All Anime (${L(ANIME).length})</h2>` + grid(L(ANIME)) : `<div class="page-top">${emptyLang([], "Anime Urdu mein available nahi — 🌐 English chuno, English Dub anime mil jayenge.")}</div>`);
   } else if (tab === "drama2") {
     setHero(null);
     const it = showId && byId(showId);
@@ -267,9 +288,9 @@ function render(keepScroll) {
       hdBg($("#rows .series-page .sp-hero"), it);
       loadSeasonInfo(it, resumePoint(it).s, "page");
     } else {
-      main.innerHTML = `<div class="page-top"><h2 class="section-title">Drama 2 — Episodes</h2>
-        <p class="note">Kisi bhi drama pe click karo — us ki saari episodes yahin khul jayengi, jo dekhni ho dekho.</p>
-        ${cats(DRAMAS).map((c) => `<h3 class="cat-title">${c}</h3>${grid(DRAMAS.filter((d) => d.cat === c), { act: "series" })}`).join("")}</div>`;
+      main.innerHTML = `<div class="page-top"><h2 class="section-title">Drama 2 — Episodes Wale Dramas</h2>
+        <p class="note">Kisi bhi drama pe click karo — us ki saari episodes yahin khul jayengi, jo dekhni ho dekho. ${langNote()}</p>
+        ${cats(L(DRAMAS)).map((c) => `<h3 class="cat-title">${c}</h3>${grid(L(DRAMAS).filter((d) => d.cat === c), { act: "series" })}`).join("")}</div>`;
     }
   } else if (tab === "list") {
     setHero(null);
@@ -279,7 +300,10 @@ function render(keepScroll) {
   }
   if (!keepScroll) window.scrollTo({ top: 0 });
 }
-function goTab(t, id) { tab = t; showId = id || null; query = ""; $("#search").value = ""; closeModals(); render(); }
+function langNote() { return langSel === "all" ? "" : `<span class="lang-now">🌐 Sirf ${langSel === "en" ? "English" : "Urdu"} dikh raha hai</span>`; }
+function emptyLang(list, msg) { return list.length ? "" : `<div class="empty">${msg || "Is language mein yahan abhi kuch nahi — upar 🌐 se doosri language chuno."}</div>`; }
+function setLang(l) { langSel = l; LS.set("dsat_lang", l); $$(".lang-sw button").forEach((b) => b.classList.toggle("on", b.dataset.lang === l)); render(); }
+function goTab(t, id) { if (t !== tab) genreSel = null; tab = t; showId = id || null; query = ""; $("#search").value = ""; closeModals(); render(); }
 
 // ---------- Details modal ----------
 function openModal(id) {
@@ -581,6 +605,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if ((el = t.closest(".tabs button"))) return goTab(el.dataset.tab);
+  if ((el = t.closest("[data-lang]"))) return setLang(el.dataset.lang);
+  if ((el = t.closest("[data-genre]"))) { genreSel = el.dataset.genre || null; render(); return; }
   if (t.closest("#avatarBtn")) return showProfiles();
   if (t.closest("[data-close]") || t.classList.contains("overlay")) closeModals();
 });
@@ -661,6 +687,7 @@ async function loadSeasonInfo(it, s, where) {
 vid.volume = LS.get("dsat_vol", 1);
 $("#pPlay").innerHTML = ICON.play;
 updVol();
+$$(".lang-sw button").forEach((b) => b.classList.toggle("on", b.dataset.lang === langSel));
 if (profile) { loadProfileData(); render(); }
 else { profile = PROFILES[0].name; loadProfileData(); render(); setTimeout(showProfiles, 1900); }
 setTimeout(() => $("#intro").remove(), 2600);

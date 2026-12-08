@@ -105,3 +105,27 @@ footer { text-align: center; color: #666; padding: 30px; font-size: 13px; border
   .m-hero h2 { font-size: 28px; }
   .rank { font-size: 80px; }
 }
+
+/* ===== Language switch ===== */
+.lang-sw{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:3px}
+.lang-sw span{padding:0 4px 0 6px;font-size:14px}
+.lang-sw button{background:none;border:0;color:#ccc;font:600 12px/1 inherit;font-family:inherit;padding:6px 10px;border-radius:999px;cursor:pointer}
+.lang-sw button.on{background:#e50914;color:#fff}
+.lang-now{display:inline-block;margin-left:8px;background:#e50914;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+
+/* ===== Funny / Horror / Action picker ===== */
+.genre-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:26px 4% 40px}
+.gp{position:relative;height:300px;border-radius:16px;border:2px solid rgba(255,255,255,.12);cursor:pointer;color:#fff;
+  background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:26px;gap:6px;font-family:inherit;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.gp:hover{transform:translateY(-6px) scale(1.02);border-color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.gp-funny{box-shadow:inset 0 -120px 80px -40px rgba(245,166,35,.55)}
+.gp-horror{box-shadow:inset 0 -120px 80px -40px rgba(120,0,0,.75)}
+.gp-action{box-shadow:inset 0 -120px 80px -40px rgba(43,127,255,.55)}
+.gp-ico{font-size:64px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
+.gp b{font-size:26px;letter-spacing:.5px;text-shadow:0 2px 10px #000}
+.gp small{color:#ddd;font-size:14px}
+.gp-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:#fff;color:#000}
+@media (max-width:800px){.genre-pick{grid-template-columns:1fr}.gp{height:180px}.lang-sw button{padding:5px 7px}}
